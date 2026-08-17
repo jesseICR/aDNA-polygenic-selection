@@ -35,8 +35,8 @@ The pipeline downloads 29 GB of data. It installs PLINK 2.0 and LDSC into `tools
 ## Run with Docker
 
 ```bash
-git clone https://github.com/jesseICR/adna-selection.git
-cd adna-selection
+git clone https://github.com/jesseICR/aDNA-polygenic-selection.git
+cd aDNA-polygenic-selection
 docker build -t adna-selection .
 mkdir -p adna-data
 docker run --rm --user $(id -u):$(id -g) \
@@ -48,8 +48,8 @@ Make the `adna-data` directory before you run. Docker creates a missing director
 ## Run without Docker
 
 ```bash
-git clone https://github.com/jesseICR/adna-selection.git
-cd adna-selection
+git clone https://github.com/jesseICR/aDNA-polygenic-selection.git
+cd aDNA-polygenic-selection
 bash main.sh
 ```
 
@@ -147,4 +147,3 @@ Benchmarked on 128 cores with `PLINK_THREADS=12`.
 ## Keywords
 
 ancient DNA, aDNA, polygenic selection, directional selection, polygenic score, PGS, GWAS, summary statistics, linear mixed model, LMM, genetic relationship matrix, GRM, LD score regression, LDSC, genetic correlation, population structure, West Eurasia, hunter-gatherer, early European farmer, steppe pastoralist, qpAdm, 1000 Genomes, PLINK, GRCh37, Harvard Dataverse, OSF, Big Five, personality, conscientiousness, agreeableness, neuroticism, extraversion, openness, reproducible research, Docker, bioinformatics, statistical genetics, Holocene, selection coefficient
-# aDNA-polygenic-selection

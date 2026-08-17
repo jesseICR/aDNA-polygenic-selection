@@ -1,0 +1,57 @@
+name: Lint
+
+# This is a separate workflow rather than a second job inside
+# docker-publish.yml, for three reasons: it finishes in seconds and should not
+# queue behind a multi-minute image build; it needs nothing beyond
+# `contents: read`, so it runs happily on pull requests from forks, where
+# `packages: write` is unavailable; and it keeps docker-publish.yml triggered
+# only by the events that actually publish an image. A syntax error then shows
+# up as its own red check instead of buried in a build log.
+#
+# Nothing here touches the data — no downloads, no PLINK, no virtualenv. See
+# docker-publish.yml for why CI never fetches the 29 GB of study data.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# push is scoped to main so a PR branch lints once, via pull_request only.
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The tree is clean at --severity=style with no exclusions, so nothing is
+      # suppressed here. If a future script makes SC2086 (word splitting on an
+      # unquoted expansion) or any other check noisy, add `disable=SC2086` to a
+      # repo-root .shellcheckrc rather than raising `severity` — this action
+      # builds its own option list and passes no -e flags.
+      - name: ShellCheck every shell script
+        uses: ludeeus/action-shellcheck@2.0.0
+        with:
+          version: v0.10.0
+          severity: style
+          format: gcc
+          check_together: "yes"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Syntax only — the pipeline stages import numpy, pandas, scipy and
+      # matplotlib, and installing those just to lint would cost more than the
+      # rest of this workflow put together.
+      - name: Byte-compile every Python stage
+        run: python -m py_compile ./*.py

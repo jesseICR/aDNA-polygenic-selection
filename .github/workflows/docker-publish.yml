@@ -1,0 +1,72 @@
+name: Build and publish Docker image
+
+# The image carries tools only — PLINK 2.0, the pinned Python virtualenv, and
+# the LDSC checkout with its European LD scores. No study data is ever baked in:
+# download_data.sh fetches the ~29 GB of ancient genotypes, GWAS summary
+# statistics and supplementary tables at runtime, into the mounted volume.
+#
+# CI MUST NOT attempt that download. Harvard Dataverse sits behind an AWS WAF
+# bot challenge that blocks many datacenter and cloud IP ranges, so GitHub
+# runners are refused outright — and a runner has neither the ~40 GB of peak
+# disk nor the wall-clock budget for it anyway. This workflow therefore only
+# exercises tool installation, which is exactly what the Dockerfile does.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Two pushes to main in quick succession would otherwise race on the :latest
+# tag, and the older build can finish last and win.
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # latest on the default branch, the full and major.minor semver on a v*
+      # tag, and the commit sha on every build.
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

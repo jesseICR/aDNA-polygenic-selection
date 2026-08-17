@@ -1,0 +1,18 @@
+# Deny everything, then allow back only what the image needs to run.
+#
+# This is deliberately an allowlist rather than a blocklist. A blocklist has to
+# anticipate every directory a working copy might contain, and it silently fails
+# open: a scratch virtualenv, a half-finished analysis directory, or a partially
+# downloaded 26 GB .pgen would be copied straight into a published image. An
+# allowlist fails closed instead — anything new has to be named here on purpose.
+*
+
+# Pipeline stages and orchestration
+!*.py
+!*.sh
+!requirements.txt
+
+# Provenance, so the published image carries its own licence and documentation
+!LICENSE
+!README.md
+!CITATION.cff

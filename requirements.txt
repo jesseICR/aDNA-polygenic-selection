@@ -1,0 +1,7 @@
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.14.1
+matplotlib==3.9.2
+openpyxl==3.1.5
+pillow==11.0.0
+bitarray==2.9.2

@@ -1,0 +1,16 @@
+/tools/
+/downloads/
+/work/
+/results/
+/logs/
+/pipeline-output/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+CLAUDE.md
+notes.md
+scrap/
+archive/
+plink2.log
+*.vcor
