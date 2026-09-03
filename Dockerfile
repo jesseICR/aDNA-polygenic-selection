@@ -11,13 +11,13 @@
 # Run (defaults: TRAITS=all, NFLIP=100):
 #   docker run --rm --user $(id -u):$(id -g) \
 #     -v $(pwd)/adna-data:/app/pipeline-output \
-#     ghcr.io/jesseicr/adna-polygenic-selection:latest
+#     ghcr.io/human-genomics/adna-polygenic-selection:latest
 #
 # Run one trait with more sign-flip replicates:
 #   docker run --rm --user $(id -u):$(id -g) \
 #     -e TRAITS=conscientiousness -e NFLIP=1000 \
 #     -v $(pwd)/adna-data:/app/pipeline-output \
-#     ghcr.io/jesseicr/adna-polygenic-selection:latest
+#     ghcr.io/human-genomics/adna-polygenic-selection:latest
 #
 # =============================================================================
 
@@ -26,7 +26,7 @@
 # Refresh with: docker inspect python:3.11-slim-bookworm --format '{{index .RepoDigests 0}}'
 FROM python:3.11-slim-bookworm@sha256:2e32f7d302adc1c37428355c1e646897c0c53f4fd60b6a551245fb90ee129f91
 
-LABEL org.opencontainers.image.source="https://github.com/jesseICR/aDNA-polygenic-selection"
+LABEL org.opencontainers.image.source="https://github.com/human-genomics/aDNA-polygenic-selection"
 LABEL org.opencontainers.image.description="Ancient DNA tests of directional polygenic selection for any GWAS"
 # The image BUNDLES PLINK 2 and LDSC, both GPL-3.0; their licence texts travel
 # with them under tools/. The pipeline's own source carries no licence.

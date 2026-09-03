@@ -35,7 +35,7 @@ The pipeline downloads 29 GB of data. It installs PLINK 2.0 and LDSC into `tools
 ## Run with Docker
 
 ```bash
-git clone https://github.com/jesseICR/aDNA-polygenic-selection.git
+git clone https://github.com/human-genomics/aDNA-polygenic-selection.git
 cd aDNA-polygenic-selection
 docker build -t adna-selection .
 mkdir -p adna-data
@@ -48,7 +48,7 @@ Make the `adna-data` directory before you run. Docker creates a missing director
 ## Run without Docker
 
 ```bash
-git clone https://github.com/jesseICR/aDNA-polygenic-selection.git
+git clone https://github.com/human-genomics/aDNA-polygenic-selection.git
 cd aDNA-polygenic-selection
 bash main.sh
 ```
